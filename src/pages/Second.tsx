@@ -1,0 +1,21 @@
+import { repo, useData, useRoute, useToday } from '../ui/app'
+import { act, Bar, Btn, Card, Check, Icon, Loading, Page, Stat, Stats } from '../ui/kit'
+import { edit } from '../ui/form'
+import { Collection } from '../ui/collection'
+import { Trash2 } from 'lucide-react'
+import { BizTasks, Clients, Expenses, Ideas, NoBiz, Overview, Product, Products, Purchases, Sales, sell, Strategy, useBiz } from './Business'
+import { fMoney } from '../core/money'
+import { sum } from '../core/logic/life'
+import type { Row } from '../core/schema'
+const TABS: [string, string][] = [['idee', 'Le projet'], ['resume', 'Chiffres'], ['ventes', 'Ventes'], ['produits', 'Produits'], ['achats', 'Achats'], ['clients', 'Clients'], ['depenses', 'Dépenses']]
+export default function Second() {
+  const [, tab = 'idee', sub] = useRoute(), b = useBiz('second'); if (b === undefined) return <Loading />
+  return <Page title={b?.name ?? 'Second projet'} intro="Cet espace a ses propres comptes. Rien n’est mélangé avec ton activité principale ni avec tes dépenses personnelles." base="projet" tab={tab} tabs={TABS} actions={b && <><Btn onClick={() => edit('businesses', { id: b.id, title: 'Nom du projet', only: ['name'] })}>Renommer</Btn>{tab !== 'idee' && <Btn kind="gold" onClick={() => sell(b)}>Vente rapide</Btn>}</>}>{!b ? <NoBiz kind="second" name="Mon second projet" /> : tab === 'resume' ? <Overview b={b} /> : tab === 'ventes' ? <Sales b={b} /> : tab === 'produits' ? sub ? <Product b={b} id={sub} /> : <Products b={b} /> : tab === 'achats' ? <Purchases b={b} /> : tab === 'clients' ? <Clients b={b} /> : tab === 'depenses' ? <Expenses b={b} /> : <Project b={b} />}</Page>
+}
+function Project({ b }: { b: Row<'businesses'> }) {
+  const t = useToday(), q = { eq: { business_id: b.id } }, d = useData(['business_estimates', 'project_checklist', 'milestones'], async () => ({ e: await repo.list('business_estimates', q), c: await repo.list('project_checklist', { ...q, order: 'created_at' }), m: await repo.list('milestones', { eq: { owner_id: b.id } }) })); if (!d) return <Loading />
+  const k = (x: string) => sum(d.e.filter(r => r.kind === x), r => r.amount), once = k('cout_unique'), net = k('revenu_mensuel') - k('cout_mensuel')
+  return <div className="stack"><div className="grid"><Strategy b={b} title="Concept et étude" keys={['concept', 'market', 'risks', 'notes']} /><Card title="Estimation" action={<Btn kind="ghost" onClick={() => edit('businesses', { id: b.id, title: 'Capital estimé', only: ['capital_needed'] })}>Capital</Btn>}><Stats><Stat label="Capital estimé" value={b.capital_needed != null ? fMoney(b.capital_needed) : '–'} /><Stat label="Coûts de lancement" value={fMoney(once)} /><Stat label="Résultat mensuel espéré" value={fMoney(net)} tone={net < 0 ? 'bad' : 'gold'} />{once > 0 && net > 0 && <Stat label="Retour sur lancement" value={`${Math.ceil(once / net)} mois`} note="si l’estimation se vérifie" />}</Stats></Card></div>
+    <Card title="Coûts et revenus estimés"><Collection table="business_estimates" query={q} defaults={{ business_id: b.id }} add="Ajouter une ligne" empty="Aucune estimation" title={r => r.label} meta={['kind', 'amount']} /></Card>
+    <div className="grid"><Card title="Liste de lancement" action={<Btn onClick={() => edit('project_checklist', { title: 'Nouvelle action', only: ['title'], defaults: { business_id: b.id } })}>Ajouter</Btn>}>{d.c.length > 0 && <Bar label="Avancement" value={d.c.filter(x => x.done).length} max={d.c.length} />}{d.c.map(x => <div className="row" key={x.id} style={{ flexWrap: 'nowrap' }}><div className="grow"><Check strike on={!!x.done} label={x.title} onChange={v => void act(() => repo.save('project_checklist', { done: v ? 1 : 0 }, x.id))} /></div><Icon label="Supprimer" onClick={() => void repo.remove('project_checklist', x.id)}><Trash2 size={15} /></Icon></div>)}{!d.c.length && <p className="muted">Découpe le lancement en petites actions.</p>}</Card><Card title="Étapes"><Collection table="milestones" query={{ eq: { owner_id: b.id } }} defaults={{ scope: 'projet', owner_id: b.id }} add="Ajouter une étape" empty="Aucune étape" meta={['due', 'done']} actions={r => <Btn onClick={() => void act(() => repo.save('milestones', { done: r.done ? 0 : 1, done_at: r.done ? null : t }, r.id))}>{r.done ? 'Rouvrir' : 'Franchie'}</Btn>} /></Card></div><BizTasks b={b} /><Ideas b={b} /></div>
+}

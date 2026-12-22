@@ -1,0 +1,2 @@
+{ "id": "./", "name": "2027 – RENAISSANCE", "short_name": "Renaissance", "description": "Organisation de vie personnelle, privée et utilisable hors ligne.", "lang": "fr", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait", "background_color": "#0f2a20", "theme_color": "#0b110f",
+  "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }] }

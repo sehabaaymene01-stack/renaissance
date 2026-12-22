@@ -1,0 +1,42 @@
+{
+  "name": "renaissance-2027",
+  "private": true,
+  "version": "1.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "gen": "node scripts/gen-migration.ts",
+    "test": "vitest run",
+    "test:e2e": "vite build && node scripts/e2e.ts",
+    "tauri": "tauri",
+    "desktop": "tauri dev",
+    "desktop:build": "tauri build"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource/amiri": "^5.3.1",
+    "@fontsource/marcellus": "^5.3.1",
+    "@tauri-apps/api": "^2.13.0",
+    "adhan": "^4.4.6",
+    "hash-wasm": "^4.13.0",
+    "lucide-react": "^1.95.0",
+    "quran-meta": "^7.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "fake-indexeddb": "^6.2.9",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
